@@ -1,0 +1,201 @@
+import json
+
+
+# ---------------- FILE HANDLING ----------------
+
+def load_data():
+    try:
+        with open("patients.json", "r") as file:
+            return json.load(file)
+
+    except FileNotFoundError:
+        return []
+
+    except json.JSONDecodeError:
+        return []
+
+    except Exception as e:
+        print("Error loading file:", e)
+        return []
+
+
+def save_data(patients):
+    try:
+        with open("patients.json", "w") as file:
+            json.dump(patients, file, indent=4)
+
+    except Exception as e:
+        print("Error saving file:", e)
+
+
+# ---------------- CREATE ----------------
+
+def create_patient(patients):
+    try:
+        patient_id = input("Enter Patient ID: ")
+
+        # Check duplicate ID
+        for patient in patients:
+            if patient["id"] == patient_id:
+                print("Patient ID already exists!")
+                return
+
+        name = input("Enter Patient Name: ")
+        age = int(input("Enter Age: "))
+        gender = input("Enter Gender: ")
+        illness = input("Enter Illness: ")
+
+        patient = {
+            "id": patient_id,
+            "name": name,
+            "age": age,
+            "gender": gender,
+            "illness": illness
+        }
+
+        patients.append(patient)
+        save_data(patients)
+
+        print("Patient added successfully!")
+
+    except ValueError:
+        print("Invalid input! Age must be a number.")
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# ---------------- READ ----------------
+
+def read_patients(patients):
+    if not patients:
+        print("No patient records found.")
+        return
+
+    print("\n===== PATIENT RECORDS =====")
+
+    for patient in patients:
+        print(f"""
+Patient ID : {patient['id']}
+Name       : {patient['name']}
+Age        : {patient['age']}
+Gender     : {patient['gender']}
+Illness    : {patient['illness']}
+------------------------------
+""")
+
+
+# ---------------- UPDATE ----------------
+
+def update_patient(patients):
+    try:
+        patient_id = input("Enter Patient ID to update: ")
+
+        for patient in patients:
+            if patient["id"] == patient_id:
+
+                print("Leave blank if no changes.")
+
+                new_name = input("Enter New Name: ")
+                new_age = input("Enter New Age: ")
+                new_gender = input("Enter New Gender: ")
+                new_illness = input("Enter New Illness: ")
+
+                if new_name:
+                    patient["name"] = new_name
+
+                if new_age:
+                    patient["age"] = int(new_age)
+
+                if new_gender:
+                    patient["gender"] = new_gender
+
+                if new_illness:
+                    patient["illness"] = new_illness
+
+                save_data(patients)
+
+                print("Patient record updated!")
+                return
+
+        print("Patient ID not found.")
+
+    except ValueError:
+        print("Invalid input! Age must be a number.")
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# ---------------- DELETE ----------------
+
+def delete_patient(patients):
+    patient_id = input("Enter Patient ID to delete: ")
+
+    for patient in patients:
+        if patient["id"] == patient_id:
+            patients.remove(patient)
+
+            save_data(patients)
+
+            print("Patient record deleted!")
+            return
+
+    print("Patient ID not found.")
+
+
+# ---------------- MENU ----------------
+
+def menu():
+    print("\n===== PATIENT RECORD SYSTEM =====")
+    print("1. Add Patient")
+    print("2. View Patients")
+    print("3. Update Patient")
+    print("4. Delete Patient")
+    print("5. Exit")
+
+
+# ---------------- MAIN PROGRAM ----------------
+
+def main():
+
+    # Load saved data
+    patients = load_data()
+
+    # Loop
+    while True:
+        menu()
+
+        try:
+            choice = input("Enter choice (1-5): ")
+
+            if choice == "1":
+                create_patient(patients)
+
+            elif choice == "2":
+                read_patients(patients)
+
+            elif choice == "3":
+                update_patient(patients)
+
+            elif choice == "4":
+                delete_patient(patients)
+
+            elif choice == "5":
+                print("Exiting Patient Record System...")
+                break
+
+            else:
+                print("Invalid choice! Please enter 1-5.")
+
+        except KeyboardInterrupt:
+            print("\nProgram interrupted.")
+            break
+
+        except Exception as e:
+            print("Unexpected Error:", e)
+
+
+# Run Program
+if __name__ == “__main__":
+    main()
